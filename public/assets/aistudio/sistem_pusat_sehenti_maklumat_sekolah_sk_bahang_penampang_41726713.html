@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pusat Sehenti Maklumat Sekolah (SPSMS) — SK Bahang, Penampang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js untuk Carta Statistik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS Client untuk Pangkalan Data Awan -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+// ... existing code ... -->
+                <button onclick="switchModule('pelan')" data-nav="pelan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-maroon-100 hover:bg-maroon-800 hover:text-white transition-all">
+                    <i data-lucide="map" class="w-5 h-5 shrink-0"></i>
+                    <span class="truncate">6. Pelan & Laluan Kecemasan</span>
+                </button>
+
+                <button onclick="switchModule('integrasi')" data-nav="integrasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-maroon-100 hover:bg-maroon-800 hover:text-white transition-all">
+                    <i data-lucide="cloud-cog" class="w-5 h-5 shrink-0"></i>
+                    <span class="truncate">7. Integrasi Supabase, Canva & GitHub</span>
+                </button>
+            </nav>
+
+            <!-- Butang Tetapan Sekolah & Status Awan -->
+            <div class="p-4 border-t border-maroon-800 bg-maroon-950/70 space-y-2">
+                <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-maroon-900/90 border border-maroon-700/80 text-[11px]">
+                    <span class="text-maroon-200 flex items-center gap-1.5">
+                        <span id="sidebar-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="sidebar-cloud-status">Mod Tempatan</span>
+                    </span>
+                    <button onclick="switchModule('integrasi')" class="text-gold-400 hover:underline font-bold">Urus</button>
+                </div>
+                <button onclick="openModal('modal-edit-school')" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-maroon-800 hover:bg-maroon-700 text-gold-300 text-xs font-semibold border border-maroon-700 transition">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Sunting Profil Sekolah</span>
+                </button>
+                <p class="text-[11px] text-center text-maroon-300 mt-1.5 font-medium">"BONTUGAN SKB PEMACU KEMENJADIAN MURID"</p>
+            </div>
+        </aside>
+
+        <!-- Kandungan Utama -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 1: PAPAN PEMUKA & PROFIL RASMI                                  -->
+            <!-- ===================================================================== -->
+            <section id="module-dashboard" class="module-section active space-y-6">
+                <!-- Sepanduk Utama identiti SK Bahang -->
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-maroon-900 via-maroon-800 to-maroon-950 text-white p-6 sm:p-8 shadow-xl border border-maroon-700">
+                    <div class="absolute right-0 top-0 -mt-12 -mr-12 w-72 h-72 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
+                    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 max-w-3xl">
+                            <!-- Lencana Besar pada Header -->
+                            <div class="w-24 h-28 sm:w-28 sm:h-32 rounded-2xl bg-white p-1.5 shadow-2xl border-2 border-gold-400 shrink-0">
+                                <svg viewBox="0 0 140 160" class="w-full h-full">
+                                    <path d="M20,6 H120 V90 C120,112 135,122 135,122 C112,146 70,155 70,155 C70,155 28,146 5,122 C5,122 20,112 20,90 Z" fill="#8B1E24"/>
+                                    <path d="M27,13 H113 V89 C113,107 125,115 125,115 C105,136 70,145 70,145 C70,145 35,136 15,115 C15,115 27,107 27,89 Z" fill="#FFFFFF"/>
+                                    <text x="70" y="25" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.8" font-weight="800" fill="#1e293b">SK BAHANG PENAMPANG</text>
+                                    <circle cx="55" cy="40" r="10.5" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+                                    <circle cx="70" cy="36.5" r="10.5" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+                                    <circle cx="85" cy="40" r="10.5" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+                                    <path d="M70,45 C65,53 60,58 63,68 C67,71 73,71 77,68 C80,58 75,52 70,45 Z" fill="#991B1B"/>
+                                    <polygon points="60,69 80,69 75,87 65,87" fill="#3f2e26"/>
+                                    <path d="M47,89 Q58,84 70,89 Q82,84 93,89 V104 Q82,99 70,104 Q58,99 47,104 Z" fill="#FFFFFF" stroke="#1e293b" stroke-width="2.2"/>
+                                    <line x1="70" y1="89" x2="70" y2="104" stroke="#1e293b" stroke-width="2"/>
+                                    <text x="70" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" fill="#1e293b">1996</text>
+                                    <path d="M42,56 C33,79 41,107 67,121" fill="none" stroke="#EAB308" stroke-width="3.2" stroke-linecap="round"/>
+                                    <path d="M98,56 C107,79 99,107 73,121" fill="none" stroke="#EAB308" stroke-width="3.2" stroke-linecap="round"/>
+                                    <ellipse cx="39" cy="63" rx="3" ry="5.5" transform="rotate(-30 39 63)" fill="#EAB308"/>
+                                    <ellipse cx="37" cy="74" rx="3" ry="5.5" transform="rotate(-20 37 74)" fill="#EAB308"/>
+                                    <ellipse cx="38" cy="86" rx="3" ry="5.5" transform="rotate(-10 38 86)" fill="#EAB308"/>
+                                    <ellipse cx="42" cy="98" rx="3" ry="5.5" transform="rotate(15 42 98)" fill="#EAB308"/>
+                                    <ellipse cx="50" cy="109" rx="3" ry="5.5" transform="rotate(35 50 109)" fill="#EAB308"/>
+                                    <ellipse cx="101" cy="63" rx="3" ry="5.5" transform="rotate(30 101 63)" fill="#EAB308"/>
+                                    <ellipse cx="103" cy="74" rx="3" ry="5.5" transform="rotate(20 103 74)" fill="#EAB308"/>
+                                    <ellipse cx="102" cy="86" rx="3" ry="5.5" transform="rotate(10 102 86)" fill="#EAB308"/>
+                                    <ellipse cx="98" cy="98" rx="3" ry="5.5" transform="rotate(-15 98 98)" fill="#EAB308"/>
+                                    <ellipse cx="90" cy="109" rx="3" ry="5.5" transform="rotate(-35 90 109)" fill="#EAB308"/>
+                                    <circle cx="70" cy="121" r="3.5" fill="none" stroke="#EAB308" stroke-width="2.5"/>
+                                    <text x="70" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.2" font-weight="900" fill="#1e293b">BERILMU BERAMAL</text>
+                                </svg>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <div class="inline-flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-gold-400 text-maroon-950 text-xs font-extrabold tracking-wide">
+                                        KOD: XBA4128 • GRED A
+                                    </span>
+                                    <span class="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-gold-200 text-xs font-semibold">
+                                        Sekolah Rendah Harian (2 Sesi)
+                                    </span>
+                                </div>
+                                <h1 id="dash-school-name" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                                    SK Bahang, Penampang
+                                </h1>
+                                <p class="text-gold-300 font-bold text-xs sm:text-sm tracking-wide uppercase">
+                                    Slogan: "<span id="dash-school-slogan">BONTUGAN SKB PEMACU KEMENJADIAN MURID</span>" • Motto: "<span id="dash-school-motto">BERILMU BERAMAL</span>"
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 pt-1 text-xs text-maroon-100">
+                                    <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i> <span id="dash-school-address">Peti Surat 712, 89507 Penampang (Km 7, Jln Penampang Baru)</span></span>
+                                    <span class="flex items-center gap-1.5"><i data-lucide="navigation" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i> 4.6 km dari PPD Penampang • 5 km dari Pekan Donggongon</span>
+                                    <span class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i> Tel/Fax: <span id="dash-school-phone">088-723949</span></span>
+                                    <span class="flex items-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i> Emel: <span id="dash-school-email">xba4128@moe.gov.my</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex sm:flex-row lg:flex-col gap-2.5 shrink-0">
+                            <button onclick="openModal('modal-edit-school')" class="px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-maroon-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i> Kemas Kini Info
+                            </button>
+                            <button onclick="switchModule('pelan')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/25 transition flex items-center justify-center gap-2">
+                                <i data-lucide="siren" class="w-4 h-4 text-gold-300"></i> Pelan & Kecemasan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Kad Statistik Utama (Data Sebenar SK Bahang) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Kad 1: Jumlah Staf -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 hover:border-maroon-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Staf Keseluruhan (2026)</span>
+                            <div class="w-10 h-10 rounded-xl bg-maroon-50 text-maroon-800 flex items-center justify-center">
+                                <i data-lucide="user-check" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="stat-total-staff" class="text-3xl font-extrabold text-maroon-900">74</span>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Warga Kerja</span>
+                        </div>
+                        <p id="stat-staff-breakdown" class="text-xs text-slate-600 font-medium mt-1.5">64 Guru • 10 AKP (Termasuk PPM)</p>
+                    </div>
+
+                    <!-- Kad 2: Enrolmen Murid -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 hover:border-maroon-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Enrolmen Murid Semasa</span>
+                            <div class="w-10 h-10 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="stat-total-students" class="text-3xl font-extrabold text-maroon-900">925</span>
+                            <span class="text-xs font-bold text-maroon-800 bg-maroon-50 px-2 py-0.5 rounded-full">2 Sesi</span>
+                        </div>
+                        <p id="stat-student-breakdown" class="text-xs text-slate-600 font-medium mt-1.5">Pagi: 508 • Petang: 256 • Pra: 88 • PPKI: 73</p>
+                    </div>
+
+                    <!-- Kad 3: Penubuhan -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 hover:border-maroon-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Penubuhan Rasmi</span>
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                                <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="stat-founded-year" class="text-3xl font-extrabold text-maroon-900">1996/97</span>
+                            <span class="text-xs font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">30 Tahun</span>
+                        </div>
+                        <p class="text-xs text-slate-600 font-medium mt-1.5">Kg. Bahang, Km 7 Jln Penampang Baru</p>
+                    </div>
+
+                    <!-- Kad 4: Prasarana -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 hover:border-maroon-300 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Aras & Kemudahan</span>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="building-2" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span class="text-3xl font-extrabold text-maroon-900">3 Aras</span>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Pelan 2025</span>
+                        </div>
+                        <p class="text-xs text-slate-600 font-medium mt-1.5">Perdana, Blok Integrasi PPKI & Prasekolah</p>
+                    </div>
+                </div>
+
+                <!-- Barisan Pentadbir Semasa & Piagam Pelanggan -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kad Barisan Pentadbir Semasa -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-xs border border-slate-200 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600">Kepimpinan Sekolah</span>
+                                <h2 class="text-lg font-bold text-maroon-900">Barisan Pentadbir Semasa</h2>
+                            </div>
+                            <span class="w-9 h-9 rounded-xl bg-maroon-50 text-maroon-800 flex items-center justify-center">
+                                <i data-lucide="shield" class="w-5 h-5"></i>
+                            </span>
+                        </div>
+
+                        <div class="space-y-2.5 text-xs">
+                            <div class="p-3 rounded-xl bg-maroon-900 text-white border border-maroon-800">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase text-gold-400">Guru Besar</span>
+                                        <p class="font-bold text-sm mt-0.5">Tn. Lawrence Bin George <span class="text-maroon-200 font-normal">(2026)</span></p>
+                                        <p class="text-[11px] text-maroon-200">Terdahulu: Pn. Hajah Sa'adiah binti Zakaria</p>
+                                    </div>
+                                    <span class="px-2 py-1 rounded-lg bg-white/10 font-mono text-[11px] text-gold-300 shrink-0">016-8017636</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-maroon-700">PK Pentadbiran</span>
+                                    <p class="font-bold text-slate-900 text-xs sm:text-sm">Pn. Emilia Soh @ Emilia Mad Ariffin</p>
+                                    <p class="text-[11px] text-slate-500">Rekod Awal: Pn. Mary Jusili</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-700 shrink-0">010-9827410</span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-maroon-700">PK Hal Ehwal Murid (HEM)</span>
+                                    <p class="font-bold text-slate-900 text-xs sm:text-sm">Pn. Odette Oh Dee Leng</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-700 shrink-0">019-9400166</span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-maroon-700">PK Kokurikulum</span>
+                                    <p class="font-bold text-slate-900 text-xs sm:text-sm">Pn. Laini Karihi</p>
+                                    <p class="text-[11px] text-slate-500">Rekod Awal: En. Abu Bakar bin Latip</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-700 shrink-0">016-8016475</span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-maroon-700">PK Petang</span>
+                                    <p class="font-bold text-slate-900 text-xs sm:text-sm">En. Sopian bin Mohamad</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-700 shrink-0">010-2184253</span>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase text-maroon-700">PK Pendidikan Khas (PPKI)</span>
+                                    <p class="font-bold text-slate-900 text-xs sm:text-sm">Pn. Rohani Abdul Karim</p>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-mono text-[11px] text-slate-700 shrink-0">011-2663 6221</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kad Piagam Pelanggan (8 Ikrar Penuh) -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600">Komitmen Perkhidmatan</span>
+                                    <h2 class="text-lg font-bold text-maroon-900">Piagam Pelanggan SK Bahang, Penampang</h2>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-gold-100 text-gold-800 text-xs font-bold">8 Ikrar Utama</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Kami warga Sekolah Kebangsaan Bahang, Penampang dengan penuh tekad dan iltizam berikrar dan berjanji menumpukan seluruh tenaga dan usaha kami untuk:</p>
+                            <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <span>Memastikan proses pengajaran dan pembelajaran (PdP) berjalan dengan lancar, berkesan dan berkualiti mengikut jadual waktu yang ditetapkan.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <span>Melahirkan murid yang seimbang dan harmonis dari segi intelek, rohani, emosi dan jasmani berlandaskan Falsafah Pendidikan Kebangsaan.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <span>Memberikan peluang pendidikan yang adil dan saksama kepada semua murid termasuk murid Prasekolah dan Program Pendidikan Khas Integrasi (PPKI).</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                    <span>Memastikan tahap keselamatan, kebersihan dan keceriaan kawasan sekolah sentiasa berada dalam keadaan kondusif dan selamat.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                                    <span>Menguruskan kebajikan, bantuan persekolahan dan hal ehwal murid dengan cekap, telus dan penuh tanggungjawab.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
+                                    <span>Menyediakan program kokurikulum yang terancang bagi mencungkil bakat, potensi dan kepimpinan murid di peringkat daerah, negeri dan kebangsaan.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">7</span>
+                                    <span>Memberi layanan mesra, segera dan profesional kepada ibu bapa, penjaga serta masyarakat yang berurusan dengan pihak sekolah.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-maroon-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">8</span>
+                                    <span>Menjalin hubungan kerjasama strategik yang erat antara pihak sekolah, PIBG dan komuniti setempat demi kecemerlangan bersama.</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Definisi Logo & Definisi Warna Bendera Rasmi -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Definisi Simbol & Warna Lencana -->
+                    <div class="lg:col-span-8 bg-white rounded-2xl p-6 shadow-xs border border-slate-200">
+                        <div class="border-b border-slate-100 pb-3 mb-4">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600">Falsafah Identiti</span>
+                            <h2 class="text-lg font-bold text-maroon-900">Definisi Lencana Rasmi SK Bahang, Penampang</h2>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="font-bold text-maroon-800 flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4 text-gold-600"></i> Motto: "BERILMU BERAMAL"</span>
+                                <p class="text-slate-600 mt-1">Ilmu pengetahuan yang dipelajari hendaklah diamalkan dalam kehidupan seharian demi kebaikan diri, agama, bangsa dan negara.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="font-bold text-maroon-800 flex items-center gap-1.5"><i data-lucide="flame" class="w-4 h-4 text-red-600"></i> Obor Menyala</span>
+                                <p class="text-slate-600 mt-1">Melambangkan semangat perjuangan yang membara serta cahaya ilmu yang menerangi kehidupan murid ke arah kejayaan.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="font-bold text-maroon-800 flex items-center gap-1.5"><i data-lucide="book-open" class="w-4 h-4 text-slate-800"></i> Buku Terbuka</span>
+                                <p class="text-slate-600 mt-1">Simbol sumber ilmu pengetahuan, budaya membaca dan pendidikan sepanjang hayat yang menjadi teras kecemerlangan akademik.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="font-bold text-maroon-800 flex items-center gap-1.5"><i data-lucide="wheat" class="w-4 h-4 text-gold-600"></i> Tangkai Padi Kuning</span>
+                                <p class="text-slate-600 mt-1">Mengingati asal-usul tapak sekolah di kawasan bekas sawah padi Kampung Bahang serta sifat rendah diri ("resmi padi, makin berisi makin tunduk").</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="font-bold text-maroon-800 flex items-center gap-1.5"><i data-lucide="link" class="w-4 h-4 text-slate-800"></i> Tiga Gegelung Bercantum</span>
+                                <p class="text-slate-600 mt-1">Melambangkan perpaduan erat antara tiga komponen utama: Sekolah (Guru), Ibu Bapa (PIBG) dan Murid dalam mencorak kejayaan sukan serta sahsiah.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="font-bold text-maroon-800 flex items-center gap-1.5"><i data-lucide="shield" class="w-4 h-4 text-maroon-800"></i> Perisai Merah Tua & Putih</span>
+                                <p class="text-slate-600 mt-1">Ketahanan jati diri, keberanian menghadapi cabaran global (Merah Tua) berteraskan keikhlasan dan kesucian hati (Putih).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Definisi Warna Bendera Sekolah -->
+                    <div class="lg:col-span-4 bg-maroon-900 text-white rounded-2xl p-6 shadow-md border border-maroon-800 flex flex-col justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-gold-400">Panji Kebanggaan</span>
+                            <h2 class="text-lg font-bold mt-0.5 mb-4">Definisi Warna Bendera Sekolah</h2>
+                            <div class="space-y-4 text-xs">
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-[#8B1E24] border-2 border-white shrink-0 mt-0.5 shadow"></span>
+                                    <div>
+                                        <h3 class="font-bold text-sm text-gold-300">Merah Tua (Maroon)</h3>
+                                        <p class="text-maroon-100 mt-0.5 leading-relaxed">Melambangkan keberanian, kegigihan, kecekalan dan semangat juang yang tinggi warga SK Bahang dalam mencapai kecemerlangan.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-white border-2 border-slate-300 shrink-0 mt-0.5 shadow"></span>
+                                    <div>
+                                        <h3 class="font-bold text-sm text-white">Putih</h3>
+                                        <p class="text-maroon-100 mt-0.5 leading-relaxed">Melambangkan kesucian, keikhlasan, kejujuran serta keluhuran budi pekerti warga pendidik dan murid.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="w-7 h-7 rounded-lg bg-[#EAB308] border-2 border-white shrink-0 mt-0.5 shadow"></span>
+                                    <div>
+                                        <h3 class="font-bold text-sm text-gold-300">Kuning Emas</h3>
+                                        <p class="text-maroon-100 mt-0.5 leading-relaxed">Melambangkan kedaulatan undang-undang, kepatuhan kepada peraturan sekolah serta cita-cita murni ke arah kegemilangan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-3 border-t border-maroon-800 text-[11px] text-maroon-200 flex items-center justify-between">
+                            <span>Tahun Tertera pada Lencana:</span>
+                            <span class="font-extrabold text-gold-400 text-sm">1996</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 2: SEJARAH SEKOLAH & MANTAN PENTADBIR                           -->
+            <!-- ===================================================================== -->
+            <section id="module-sejarah" class="module-section space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Warisan & Kronologi Penubuhan</span>
+                        <h1 class="text-2xl font-bold text-maroon-900 mt-0.5">Sejarah SK Bahang & Mantan Pentadbir</h1>
+                        <p class="text-sm text-slate-500">Sejarah penubuhan sejak 1995/1996, perkembangan Prasekolah, PPKI, dan rekod kepimpinan.</p>
+                    </div>
+                    <button onclick="openModal('modal-add-timeline')" class="px-4 py-2.5 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-gold-400"></i> Tambah Peristiwa Sejarah
+                    </button>
+                </div>
+
+                <!-- Garis Masa Kronologi Lengkap -->
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs">
+                    <h2 class="text-lg font-bold text-maroon-900 mb-6 flex items-center gap-2">
+                        <i data-lucide="history" class="w-5 h-5 text-gold-600"></i> Kronologi Sejarah Penubuhan & Perkembangan Sekolah
+                    </h2>
+                    <div id="timeline-container" class="relative border-l-2 border-maroon-200 ml-3.5 space-y-7 pb-2">
+                        <!-- Dijana melalui JS -->
+                    </div>
+                </div>
+
+                <!-- Jadual Boleh Tapis Mantan & Sejarah Pentadbir (Guru Besar, PK, AKP/PPM) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Arkib Perkhidmatan 1995 – Kini</span>
+                            <h2 class="text-lg font-bold text-maroon-900">Senarai Mantan & Sejarah Pentadbir / AKP</h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setHistoryRoleFilter('Semua')" data-hist-btn="Semua" class="hist-role-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-maroon-800 text-white transition">Semua (48)</button>
+                            <button onclick="setHistoryRoleFilter('Guru Besar')" data-hist-btn="Guru Besar" class="hist-role-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Guru Besar (6)</button>
+                            <button onclick="setHistoryRoleFilter('Penolong Kanan')" data-hist-btn="Penolong Kanan" class="hist-role-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Penolong Kanan (18)</button>
+                            <button onclick="setHistoryRoleFilter('AKP & PPM')" data-hist-btn="AKP & PPM" class="hist-role-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">AKP & PPM (24)</button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="relative w-full sm:w-80">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="history-search-input" oninput="renderHistoricalLeaders()" placeholder="Cari nama mantan pentadbir atau jawatan..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-maroon-700">
+                        </div>
+                        <span id="history-count-label" class="text-xs font-semibold text-slate-500">Memaparkan 48 rekod arkib</span>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="sticky top-0 z-10">
+                                <tr class="bg-maroon-900 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-4 font-semibold w-12">Bil</th>
+                                    <th class="py-3 px-4 font-semibold">Nama Penuh</th>
+                                    <th class="py-3 px-4 font-semibold">Kategori</th>
+                                    <th class="py-3 px-4 font-semibold">Jawatan / Peranan</th>
+                                    <th class="py-3 px-4 font-semibold">Tempoh / Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-leaders-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                <!-- Dijana melalui JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 3: DIREKTORI GURU & AKP MENGIKUT TAHUN (2025, 2026, 2027)       -->
+            <!-- ===================================================================== -->
+            <section id="module-direktori" class="module-section space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Sumber Manusia & Perjawatan</span>
+                        <h1 class="text-2xl font-bold text-maroon-900 mt-0.5">Direktori Guru & AKP Mengikut Tahun</h1>
+                        <p class="text-sm text-slate-500">Senarai lengkap 74 orang warga kerja (64 Guru & 10 AKP/PPM) bagi Tahun 2026 serta rekod 2025 & 2027.</p>
+                    </div>
+                    <button onclick="openModal('modal-add-staff')" class="px-4 py-2.5 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-gold-400"></i> + Tambah Rekod Staf
+                    </button>
+                </div>
+
+                <!-- Kad Ringkasan Demografi & Gred Staf 2026 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">Pecahan Gred Perjawatan (2026)</span>
+                        <div class="flex flex-wrap gap-1.5 text-xs">
+                            <span class="px-2 py-1 rounded-md bg-maroon-50 text-maroon-900 font-bold">DG6: 1</span>
+                            <span class="px-2 py-1 rounded-md bg-maroon-50 text-maroon-900 font-bold">DG7: 1</span>
+                            <span class="px-2 py-1 rounded-md bg-maroon-50 text-maroon-900 font-bold">DG8: 2</span>
+                            <span class="px-2 py-1 rounded-md bg-maroon-50 text-maroon-900 font-bold">DG9: 19</span>
+                            <span class="px-2 py-1 rounded-md bg-maroon-800 text-white font-bold">DG10: 38</span>
+                            <span class="px-2 py-1 rounded-md bg-maroon-50 text-maroon-900 font-bold">DG11: 3</span>
+                            <span class="px-2 py-1 rounded-md bg-gold-100 text-gold-800 font-bold">N1: 3</span>
+                            <span class="px-2 py-1 rounded-md bg-gold-100 text-gold-800 font-bold">N2: 6</span>
+                            <span class="px-2 py-1 rounded-md bg-gold-100 text-gold-800 font-bold">H1: 1</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Pecahan Jantina (2026)</span>
+                            <div class="mt-2 flex items-center gap-4 text-sm">
+                                <span class="font-bold text-maroon-900">Lelaki: <span class="text-lg">12</span> <span class="text-xs font-normal text-slate-500">(16.2%)</span></span>
+                                <span class="font-bold text-gold-700">Perempuan: <span class="text-lg">62</span> <span class="text-xs font-normal text-slate-500">(83.8%)</span></span>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-maroon-50 text-maroon-800 flex items-center justify-center shrink-0">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Pecahan Agama (2026)</span>
+                            <div class="mt-2 flex items-center gap-4 text-sm">
+                                <span class="font-bold text-emerald-800">Muslim: <span class="text-lg">36</span></span>
+                                <span class="font-bold text-slate-800">Non-Muslim: <span class="text-lg">38</span></span>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-gold-50 text-gold-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Penapis & Carian -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <!-- Tab Tahun -->
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl self-start">
+                            <button onclick="setStaffYearFilter('2025')" data-year-btn="2025" class="year-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-maroon-900 transition">Tahun 2025</button>
+                            <button onclick="setStaffYearFilter('2026')" data-year-btn="2026" class="year-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-maroon-800 text-white shadow-xs transition">Tahun 2026 (74 Staf)</button>
+                            <button onclick="setStaffYearFilter('2027')" data-year-btn="2027" class="year-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-maroon-900 transition">Unjuran 2027</button>
+                        </div>
+
+                        <!-- Penapis Unit/Sesi, Jantina & Carian -->
+                        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+                            <select id="staff-category-filter" onchange="renderStaffDirectory()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-maroon-700">
+                                <option value="Semua">Semua Unit & Sesi</option>
+                                <option value="Pentadbir">Pentadbir (6)</option>
+                                <option value="Sesi Pagi Perdana">Sesi Pagi Perdana (21)</option>
+                                <option value="Sesi Pagi Pra">Sesi Pagi Pra (3)</option>
+                                <option value="Sesi Petang Perdana">Sesi Petang Perdana (22)</option>
+                                <option value="2 Alam">2 Alam (1)</option>
+                                <option value="Guru Prasekolah Petang">Guru Prasekolah Sesi Petang (1)</option>
+                                <option value="Guru PPKI Sesi Pagi">Guru PPKI Sesi Pagi (10)</option>
+                                <option value="AKP Pejabat Am">AKP Pejabat Am (3)</option>
+                                <option value="PPM Prasekolah">PPM Prasekolah (4)</option>
+                                <option value="PPM PPKI">PPM PPKI (5)</option>
+                            </select>
+
+                            <select id="staff-gender-filter" onchange="renderStaffDirectory()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-maroon-700">
+                                <option value="Semua">Semua Jantina</option>
+                                <option value="Lelaki">Lelaki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="staff-search-input" oninput="renderStaffDirectory()" placeholder="Cari nama atau gred..." class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-maroon-700">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+                        <span id="staff-filter-summary" class="font-semibold text-maroon-900">Memaparkan rekod bagi tahun 2026</span>
+                        <div class="flex items-center gap-4">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-maroon-800"></span> Guru (64)</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gold-500"></span> AKP & PPM (10/12)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jadual Direktori Responsif -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto max-h-[560px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 z-10">
+                                <tr class="bg-maroon-900 text-white text-xs uppercase tracking-wider">
+                                    <th class="py-3.5 px-4 font-semibold w-12">Bil</th>
+                                    <th class="py-3.5 px-4 font-semibold">Nama Penuh</th>
+                                    <th class="py-3.5 px-4 font-semibold">Kategori / Unit</th>
+                                    <th class="py-3.5 px-4 font-semibold">Jawatan & Gred</th>
+                                    <th class="py-3.5 px-4 font-semibold">Jantina</th>
+                                    <th class="py-3.5 px-4 font-semibold text-right">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                <!-- Dijana melalui JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="staff-empty-state" class="hidden py-12 text-center">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="user-x" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-700">Tiada Rekod Ditemui</h3>
+                        <p class="text-xs text-slate-500 mt-1">Cuba ubah kata kunci carian atau pilih penapis lain.</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 4: LAGU RASMI SEKOLAH                                           -->
+            <!-- ===================================================================== -->
+            <section id="module-lagu" class="module-section space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Lagu Kebanggaan Warga</span>
+                        <h1 class="text-2xl font-bold text-maroon-900 mt-0.5">Lagu Sekolah Kebangsaan Bahang</h1>
+                        <p class="text-sm text-slate-500">Ciptaan Puan Muliyati Timbang • Pemain audio rasmi dengan penyegerakan sorotan rangkap lirik automatik.</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-maroon-50 text-maroon-900 text-xs font-bold border border-maroon-200">
+                        <i data-lucide="music-4" class="w-4 h-4 text-gold-600"></i> <span id="audio-source-badge">Sumber: Pautan Audio Rasmi</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Kad Pemain Audio HTML5, Muat Naik & Sandaran -->
+                    <div class="lg:col-span-5 bg-gradient-to-br from-maroon-900 via-maroon-800 to-maroon-950 text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-maroon-700 space-y-5">
+                        <div class="flex items-center gap-4">
+                            <div id="music-disc" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-gold-500 to-gold-300 text-maroon-950 flex items-center justify-center shadow-lg shrink-0 transition-transform">
+                                <i data-lucide="music-2" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">Lagu Rasmi Sekolah</span>
+                                <h2 class="text-lg sm:text-xl font-bold leading-snug">Lagu Sekolah Kebangsaan Bahang</h2>
+                                <p class="text-xs text-maroon-200 mt-0.5">Ciptaan: Puan Muliyati Timbang</p>
+                            </div>
+                        </div>
+
+                        <!-- Visualizer & Pemain Audio HTML5 Rasmi -->
+                        <div class="bg-maroon-950/80 rounded-xl p-4 border border-maroon-800 space-y-3.5">
+                            <div class="flex items-end justify-center gap-1.5 h-10" id="audio-visualizer">
+                                <span class="w-1.5 bg-gold-400 rounded-full h-3 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-6 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-4 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-8 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-5 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-7 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-4 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-6 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-3 transition-all duration-150"></span>
+                                <span class="w-1.5 bg-gold-400 rounded-full h-5 transition-all duration-150"></span>
+                            </div>
+
+                            <!-- Elemen Audio HTML5 Penuh -->
+                            <div class="bg-white/10 p-2.5 rounded-xl border border-white/15">
+                                <audio id="schoolAnthemAudio" controls preload="metadata" class="w-full h-10 rounded-lg">
+                                    <source src="https://www.google.com/goto?url=CAESZgHEIkXXhBlXBf6dmbXdY3ocdBSvXItvIbYny9wzopBtpEMlmnB5oX2ZEB6hOfY_d7hXjeiaZZS56xmiW46GIlcNAmaf5dasgKPQuu4MLqvDrw5wKrfmhCsrnny4YjAnHuC69a7n7g&gsessionid=254c6etb7QHjoSR__7RqDKs2klm_DMoFfPu7IYi7W1to3laWnYWszQ" type="audio/mpeg">
+                                    Pelayar anda tidak menyokong elemen audio HTML5.
+                                </audio>
+                            </div>
+
+                            <!-- Notis & Pautan Terus Sumber Rasmi -->
+                            <div id="audio-status-note" class="text-[11px] text-maroon-200 bg-maroon-900/70 p-2.5 rounded-lg border border-maroon-800 leading-relaxed">
+                                Klik butang main pada pemain di atas. Jika pautan luar disekat oleh tetapan pelayar, gunakan pilihan muat naik fail audio tempatan atau mod melodi sandaran di bawah.
+                            </div>
+
+                            <!-- Pilihan Kawalan & Sumber Alternatif -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <a href="https://www.google.com/goto?url=CAESZgHEIkXXhBlXBf6dmbXdY3ocdBSvXItvIbYny9wzopBtpEMlmnB5oX2ZEB6hOfY_d7hXjeiaZZS56xmiW46GIlcNAmaf5dasgKPQuu4MLqvDrw5wKrfmhCsrnny4YjAnHuC69a7n7g&gsessionid=254c6etb7QHjoSR__7RqDKs2klm_DMoFfPu7IYi7W1to3laWnYWszQ" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-maroon-950 font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition text-center">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Buka / Muat Turun Audio</span>
+                                </a>
+
+                                <label for="upload-anthem-file" class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/25 flex items-center justify-center gap-1.5 transition cursor-pointer text-center">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-300 shrink-0"></i>
+                                    <span>Muat Naik MP3/WAV/M4A</span>
+                                    <input type="file" id="upload-anthem-file" accept="audio/*" class="hidden" onchange="handleLocalAnthemUpload(event)">
+                                </label>
+                            </div>
+
+                            <!-- Mod Melodi Sintesis Sandaran -->
+                            <div class="pt-2 border-t border-maroon-800/80 flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-maroon-200 font-medium">Melodi Sintesis Sandaran:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="btn-play-synth" onclick="toggleSynthMelody()" class="px-3 py-1.5 rounded-lg bg-maroon-800 hover:bg-maroon-700 text-gold-300 border border-maroon-600 text-xs font-bold flex items-center gap-1.5 transition">
+                                        <i id="synth-play-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                        <span id="synth-play-text">Main Melodi Sandaran</span>
+                                    </button>
+                                    <button onclick="stopAllAudio()" title="Hentikan Semua Audio" class="p-1.5 rounded-lg bg-maroon-900 hover:bg-maroon-800 text-maroon-200 border border-maroon-700 transition">
+                                        <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Maklumat Pencipta -->
+                        <div class="bg-maroon-800/60 rounded-xl p-4 border border-maroon-700/70 space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-maroon-200">Tajuk Rasmi:</span>
+                                <span class="font-bold text-white">Lagu Sekolah Kebangsaan Bahang</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-maroon-200">Pencipta Lagu & Lirik:</span>
+                                <span class="font-bold text-gold-300">Puan Muliyati Timbang</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-maroon-200">Motto Terkandung:</span>
+                                <span class="font-bold text-white">"Berilmu Serta Beramal"</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kad Lirik Rasmi Penuh dengan Karaoke Highlight -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-9 border border-slate-200 shadow-xs relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-36 h-36 bg-gold-100/60 rounded-bl-full pointer-events-none"></div>
+                        <div class="text-center max-w-xl mx-auto space-y-5 relative z-10">
+                            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-maroon-50 text-maroon-800 border border-maroon-200">
+                                <i data-lucide="feather" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-2xl font-bold text-maroon-900">LAGU SEKOLAH KEBANGSAAN BAHANG</h3>
+                                <p class="text-xs uppercase tracking-widest text-gold-600 font-bold mt-1">Ciptaan: Puan Muliyati Timbang</p>
+                            </div>
+
+                            <div class="space-y-4 text-slate-800 font-serif text-base sm:text-lg leading-relaxed">
+                                <!-- Rangkap 1 -->
+                                <div id="stanza-0" class="stanza-box p-4 rounded-xl border border-transparent transition-all duration-300">
+                                    <p class="font-semibold">
+                                        SK BAHANG NAMA SEKOLAHKU<br>
+                                        BERDIRI MEGAH TERKENAL INDAH<br>
+                                        PARA PENDIDIK BIJAK TERPILIH<br>
+                                        RELA BERKORBAN DAN MENCURAH ILMU
+                                    </p>
+                                </div>
+
+                                <!-- Rangkap 2 -->
+                                <div id="stanza-1" class="stanza-box p-4 rounded-xl border border-transparent transition-all duration-300">
+                                    <p class="font-semibold">
+                                        KAMI PELAJAR YANG BERDISIPLIN<br>
+                                        MEMBINA TEKAD MAJUKAN DIRI<br>
+                                        MINDA CEMERLANG SEMPURNA IMAN<br>
+                                        MENCAPAI CITA DAN WAWASAN NEGARA
+                                    </p>
+                                </div>
+
+                                <!-- Rangkap 3 (Teras Motto) -->
+                                <div id="stanza-2" class="stanza-box p-4 rounded-xl bg-maroon-50/70 border border-maroon-100 transition-all duration-300">
+                                    <p class="font-bold text-maroon-900">
+                                        BERILMU SERTA BERAMAL<br>
+                                        LAFAZ MOTTO SUCI DAN MURNI<br>
+                                        SEKOLAH TERUNGGUL MENABUR JASA<br>
+                                        MELAHIR INSAN MULIA BERKETRAMPILAN
+                                    </p>
+                                </div>
+
+                                <!-- Rangkap 4 -->
+                                <div id="stanza-3" class="stanza-box p-4 rounded-xl border border-transparent transition-all duration-300">
+                                    <p class="font-semibold">
+                                        KAMI BERJANJI TAAT SETIA<br>
+                                        KEPADA GURU DAN IBU BAPA<br>
+                                        PERPADUAN MARI CIPTAKAN<br>
+                                        SEKOLAH TERCINTA MARI MASYHURKAN
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 5: STATISTIK BILANGAN MURID (2025, 2026 & 2027)                 -->
+            <!-- ===================================================================== -->
+            <section id="module-statistik" class="module-section space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Analisis Enrolmen & Unjuran</span>
+                        <h1 class="text-2xl font-bold text-maroon-900 mt-0.5">Statistik Bilangan Murid (2025 – 2027)</h1>
+                        <p class="text-sm text-slate-500">Data rasmi 925 orang murid semasa (Pagi: 508, Petang: 256, Prasekolah: 88, PPKI: 73) serta perbandingan 2025 & 2027.</p>
+                    </div>
+                    <button onclick="openModal('modal-edit-enrolment')" class="px-4 py-2.5 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+                        <i data-lucide="sliders" class="w-4 h-4 text-gold-400"></i> Kemas Kini Data Enrolmen
+                    </button>
+                </div>
+
+                <!-- Kad Ringkasan 3 Tahun -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="enrolment-year-cards">
+                    <!-- Dijana melalui JS -->
+                </div>
+
+                <!-- Carta Perbandingan -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Carta Bar Mengikut Aliran -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="mb-4">
+                            <h2 class="text-base font-bold text-maroon-900">Perbandingan Enrolmen Mengikut Aliran & Sesi</h2>
+                            <p class="text-xs text-slate-500">Perdana Sesi Pagi, Perdana Sesi Petang, Prasekolah dan PPKI (2025 – 2027)</p>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="chart-enrolment-levels"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Carta Pecahan Aliran Tahun Semasa -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-base font-bold text-maroon-900">Komposisi Murid</h2>
+                                <p class="text-xs text-slate-500">Pecahan Mengikut Aliran</p>
+                            </div>
+                            <select id="gender-chart-year" onchange="updateStreamChart()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-maroon-900 bg-slate-50">
+                                <option value="2025">2025</option>
+                                <option value="2026" selected>2026 (Semasa)</option>
+                                <option value="2027">2027</option>
+                            </select>
+                        </div>
+                        <div class="relative h-56 w-full flex-1 flex items-center justify-center">
+                            <canvas id="chart-gender-ratio"></canvas>
+                        </div>
+                        <div id="gender-summary-footer" class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                            <!-- Dijana melalui JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jadual Terperinci Enrolmen -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-maroon-900 text-base">Jadual Terperinci Enrolmen Murid SK Bahang (2025 – 2027)</h3>
+                            <p class="text-xs text-slate-500">Data rasmi berdasarkan rekod terkini sekolah (Jumlah Semasa 2026: 925 Murid)</p>
+                        </div>
+                        <button onclick="openModal('modal-edit-enrolment')" class="text-xs font-bold text-maroon-800 hover:text-gold-600 underline">
+                            Sunting Angka Jadual
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-maroon-900 text-white text-xs uppercase">
+                                    <th class="py-3.5 px-4 font-semibold" rowspan="2">Aliran / Sesi</th>
+                                    <th class="py-2.5 px-4 font-semibold text-center border-l border-maroon-700 bg-maroon-800" colspan="3">Tahun 2025</th>
+                                    <th class="py-2.5 px-4 font-semibold text-center border-l border-maroon-700 bg-maroon-950 text-gold-400" colspan="3">Tahun 2026 (Semasa)</th>
+                                    <th class="py-2.5 px-4 font-semibold text-center border-l border-maroon-700 bg-maroon-800" colspan="3">Unjuran 2027</th>
+                                </tr>
+                                <tr class="bg-maroon-800 text-maroon-100 text-[11px] uppercase">
+                                    <th class="py-2 px-3 text-center border-l border-maroon-700">Kelas</th>
+                                    <th class="py-2 px-3 text-center">L / P</th>
+                                    <th class="py-2 px-3 text-center font-bold text-white">Jumlah</th>
+                                    <th class="py-2 px-3 text-center border-l border-maroon-700">Kelas</th>
+                                    <th class="py-2 px-3 text-center">L / P</th>
+                                    <th class="py-2 px-3 text-center font-bold text-gold-400">Jumlah</th>
+                                    <th class="py-2 px-3 text-center border-l border-maroon-700">Kelas</th>
+                                    <th class="py-2 px-3 text-center">L / P</th>
+                                    <th class="py-2 px-3 text-center font-bold text-white">Jumlah</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enrolment-table-body" class="divide-y divide-slate-100">
+                                <!-- Dijana melalui JS -->
+                            </tbody>
+                            <tfoot id="enrolment-table-foot" class="bg-slate-100 font-bold text-maroon-950 border-t-2 border-slate-300">
+                                <!-- Dijana melalui JS -->
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 6: PELAN BANGUNAN & LALUAN KECEMASAN (ARAS BAWAH, 1, 2)         -->
+            <!-- ===================================================================== -->
+            <section id="module-pelan" class="module-section space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Pelan SK Bahang 2023/2025 & Keselamatan</span>
+                        <h1 class="text-2xl font-bold text-maroon-900 mt-0.5">Pelan Bangunan & Laluan Kecemasan</h1>
+                        <p class="text-sm text-slate-500">Pilih aras (Aras Bawah, Aras 1, Aras 2), cari bilik secara pantas, atau aktifkan laluan pengungsian kecemasan.</p>
+                    </div>
+
+                    <!-- Butang Togol Laluan Kecemasan -->
+                    <button id="btn-toggle-emergency" onclick="toggleEmergencyMode()" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2.5 self-start lg:self-auto cursor-pointer">
+                        <i data-lucide="siren" class="w-5 h-5"></i>
+                        <span id="emergency-btn-label">Papar Laluan Kecemasan & Assembly Point</span>
+                    </button>
+                </div>
+
+                <!-- Bar Kawalan Aras & Carian Bilik Pantas -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <!-- Penukar Aras -->
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-xl">
+                        <button onclick="switchFloor('bawah')" data-floor-btn="bawah" class="floor-btn px-4 py-2 rounded-lg text-xs font-bold bg-maroon-800 text-white shadow-xs transition flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Aras Bawah (Ground Floor)
+                        </button>
+                        <button onclick="switchFloor('aras1')" data-floor-btn="aras1" class="floor-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-maroon-900 transition flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Aras 1 (First Floor)
+                        </button>
+                        <button onclick="switchFloor('aras2')" data-floor-btn="aras2" class="floor-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-700 hover:text-maroon-900 transition flex items-center gap-1.5">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Aras 2 (Second Floor)
+                        </button>
+                    </div>
+
+                    <!-- Carian Bilik Pantas -->
+                    <div class="relative w-full md:w-80">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="room-search-input" oninput="handleRoomSearch(this.value)" placeholder="Cari bilik (cth: ICT Lab, Surau, 4 Wawasan)..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-maroon-700">
+                        <div id="room-search-results" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-slate-200 z-30 max-h-60 overflow-y-auto divide-y divide-slate-100">
+                            <!-- Hasil carian bilik -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amaran Status Kecemasan Apabila Aktif -->
+                <div id="emergency-banner" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h3 class="text-sm font-bold text-red-900">Mod Pelan Keselamatan & Pengungsian Bangunan Diaktifkan</h3>
+                            <p class="text-xs text-red-700 mt-0.5">Ikuti anak panah merah ke <strong>Zon Berkumpul Selamat (Assembly Point)</strong> di Padang Sekolah <strong>"Gana Bontugan"</strong> atau Kawasan Lapang Hadapan (Parking Lot / Dropzone).</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-red-600 text-white self-start sm:self-auto shrink-0">Talian Kecemasan: 999</span>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    <!-- Kanvas Peta SVG Interaktif Mengikut Aras -->
+                    <div class="xl:col-span-8 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span id="current-floor-title" class="text-xs font-extrabold text-maroon-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="compass" class="w-4 h-4 text-gold-600"></i> PELAN SK BAHANG — ARAS BAWAH (GROUND FLOOR)
+                            </span>
+                            <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-maroon-800 inline-block"></span> Pentadbiran/Khas</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-blue-700 inline-block"></span> Bilik Darjah</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-amber-600 inline-block"></span> Kemudahan/Pra/PPKI</span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-xs bg-emerald-600 inline-block"></span> Padang/Taman</span>
+                            </div>
+                        </div>
+
+                        <!-- Bekas SVG Responsif -->
+                        <div class="w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-2">
+                            <svg id="school-map-svg" viewBox="0 0 880 580" class="w-full h-auto min-w-[660px] select-none rounded-lg bg-[#f8fafc]">
+                                <!-- Kandungan SVG dijana secara dinamik mengikut aras dipilih -->
+                            </svg>
+                        </div>
+
+                        <!-- Petunjuk Simbol Kecemasan -->
+                        <div id="emergency-legend" class="hidden mt-4 p-3.5 rounded-xl bg-red-50/80 border border-red-200 flex flex-wrap items-center gap-4 text-xs text-slate-700">
+                            <span class="font-bold text-red-800">Petunjuk Keselamatan:</span>
+                            <span class="flex items-center gap-1.5"><span class="w-5 h-1 bg-red-600 inline-block"></span> Laluan Keluar / Tangga Turun</span>
+                            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-red-700 text-white text-[9px] font-bold inline-flex items-center justify-center">PB</span> Pili Bomba</span>
+                            <span class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-xs bg-orange-600 text-white text-[8px] font-bold inline-flex items-center justify-center">APA</span> Alat Pemadam Api</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600 inline-block"></span> Assembly Point (Gana Bontugan / Dataran Hadapan)</span>
+                        </div>
+                    </div>
+
+                    <!-- Panel Maklumat Terperinci Bilik / Zon Dipilih -->
+                    <div class="xl:col-span-4 space-y-5">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                            <div class="flex items-center justify-between mb-3">
+                                <span id="bldg-badge" class="px-2.5 py-1 rounded-lg bg-maroon-800 text-gold-300 text-xs font-bold">Aras Bawah</span>
+                                <span id="bldg-zone" class="text-xs font-semibold text-slate-500">Management Street</span>
+                            </div>
+                            <h2 id="bldg-title" class="text-xl font-bold text-maroon-900">Bilik Pentadbiran & Pejabat Am</h2>
+                            <p id="bldg-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">
+                                Pusat pengurusan utama SK Bahang yang menempatkan Pejabat Am, Bilik Guru Besar, Bilik Penolong Kanan, Bilik Fail & Rekod serta kaunter urusan rasmi.
+                            </p>
+
+                            <div class="mt-5 pt-4 border-t border-slate-100">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Butiran Lokasi & Kemudahan</h3>
+                                <ul id="bldg-rooms" class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                    <!-- Dijana melalui JS -->
+                                </ul>
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-slate-100 bg-maroon-50/60 -mx-6 -mb-6 p-5 rounded-b-2xl">
+                                <div class="flex items-start gap-2.5">
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-maroon-800 shrink-0 mt-0.5"></i>
+                                    <div class="text-xs">
+                                        <span class="font-bold text-maroon-950 block">Prosedur Laluan Kecemasan:</span>
+                                        <span id="bldg-evac" class="text-slate-700 mt-0.5 block">Keluar melalui Management Street menuju ke Dataran Hadapan (Assembly Point 2) atau Padang Gana Bontugan (Assembly Point 1).</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Akses Pantas Lokasi Utama -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Lokasi Utama Mengikut Aras</h3>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <button onclick="jumpToRoom('bawah', 'padang')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Padang Gana Bontugan</button>
+                                <button onclick="jumpToRoom('bawah', 'dewan')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Dewan Tan Sri Bernard</button>
+                                <button onclick="jumpToRoom('bawah', 'integrasi')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Blok Integrasi & Pra</button>
+                                <button onclick="jumpToRoom('bawah', 'pentadbiran')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Bilik Pentadbiran</button>
+                                <button onclick="jumpToRoom('aras1', 'linimput')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Linimput Pitimungan</button>
+                                <button onclick="jumpToRoom('aras1', 'teachers')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Teachers Clique & BOSS</button>
+                                <button onclick="jumpToRoom('aras2', 'surau')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Surau & Mozart Class</button>
+                                <button onclick="jumpToRoom('aras2', 'longkod')" class="p-2.5 rounded-xl border border-slate-200 hover:border-maroon-700 hover:bg-maroon-50 text-left font-semibold text-maroon-900 transition">Longkod Pinsingilaan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ===================================================================== -->
+            <!-- MODUL 7: INTEGRASI SUPABASE, CANVA & GITHUB                           -->
+            <!-- ===================================================================== -->
+            <section id="module-integrasi" class="module-section space-y-6">
+                <!-- Pengepala Modul 7 -->
+                <div class="bg-gradient-to-r from-maroon-900 via-maroon-800 to-maroon-950 text-white p-6 rounded-2xl border border-maroon-700 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-full bg-gold-400 text-maroon-950 text-[11px] font-extrabold uppercase tracking-wider">Ekosistem Awan & Penerbitan</span>
+                        <h1 class="text-2xl font-bold mt-2">Integrasi Supabase, Canva & GitHub</h1>
+                        <p class="text-xs sm:text-sm text-maroon-100 mt-1">Tingkatkan kestabilan pangkalan data awan (Supabase), paparan visual interaktif (Canva), dan akses web pantas 24/7 (GitHub Pages).</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5 shrink-0">
+                        <button onclick="syncToSupabase()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-md transition flex items-center gap-2">
+                            <i data-lucide="cloud-upload" class="w-4 h-4"></i> Simpan ke Supabase
+                        </button>
+                        <button onclick="downloadStandaloneHtml()" class="px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-maroon-950 text-xs font-bold shadow-md transition flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Muat Turun index.html (GitHub)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris 1: Supabase Database & GitHub Hosting -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Kad 1: Pangkalan Data Awan Supabase -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
+                        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">
+                                    <i data-lucide="database" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg font-bold text-maroon-900">1. Pangkalan Data Awan Supabase</h2>
+                                    <p class="text-xs text-slate-500">Simpan perubahan profil, sejarah, direktori guru/AKP & murid secara masa nyata.</p>
+                                </div>
+                            </div>
+                            <span id="supabase-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold shrink-0">Belum Disambung</span>
+                        </div>
+
+                        <form onsubmit="saveSupabaseConfig(event)" class="space-y-3.5 text-sm">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Project URL</label>
+                                <input type="url" id="sb-url" placeholder="https://xxxxxxxxxxxx.supabase.co" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Supabase Anon Public Key</label>
+                                <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="plug-zap" class="w-4 h-4"></i> Sambung & Uji Awan
+                                </button>
+                                <button type="button" onclick="loadFromSupabase()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="cloud-download" class="w-4 h-4 text-emerald-700"></i> Muat Turun Data Terkini
+                                </button>
+                                <button type="button" onclick="disconnectSupabase()" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+                                    Putuskan Sambungan
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Skrip SQL Pantas untuk Supabase SQL Editor -->
+                        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Skrip SQL Jadual Supabase (Jalankan sekali di SQL Editor)</span>
+                                <button type="button" onclick="copySupabaseSql()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white flex items-center gap-1 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SQL
+                                </button>
+                            </div>
+                            <pre id="supabase-sql-snippet" class="text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">create table if not exists spsms_state (
+  school_code text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table spsms_state enable row level security;
+create policy "Akses Awam SPSMS" on spsms_state for all using (true) with check (true);</pre>
+                        </div>
+                    </div>
+
+                    <!-- Kad 2: GitHub Pages & Kawalan Versi -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                                <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="github" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-lg font-bold text-maroon-900">2. Penerbitan GitHub Pages</h2>
+                                    <p class="text-xs text-slate-500">Hos sistem secara percuma, stabil & boleh diakses melalui pautan rasmi.</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5 text-xs text-slate-700">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                    <span>Klik butang <strong>"Muat Turun index.html"</strong> di bawah untuk mendapatkan kod lengkap sistem yang telah dikemas kini dengan data semasa.</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                    <span>Cipta repositori baharu di <strong>GitHub.com</strong> (cth: <code class="bg-slate-200 px-1 rounded">spsms-sk-bahang</code>) dan muat naik fail <code class="bg-slate-200 px-1 rounded">index.html</code>.</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                    <span>Buka <strong>Settings &rarr; Pages &rarr; Branch: main</strong> untuk mendapatkan pautan web rasmi sekolah (<code class="text-maroon-800 font-semibold">https://skbahang.github.io/spsms/</code>).</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                            <button onclick="downloadStandaloneHtml()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+                                <i data-lucide="file-code-2" class="w-4 h-4 text-gold-400"></i> Muat Turun index.html Untuk GitHub
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="exportJsonBackup()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i> Eksport JSON
+                                </button>
+                                <label for="import-json-file" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Import JSON
+                                    <input type="file" id="import-json-file" accept=".json" class="hidden" onchange="importJsonBackup(event)">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baris 2: Integrasi Canva Education & Galeri Pembenaman (Embed) -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <i data-lucide="palette" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-lg font-bold text-maroon-900">3. Hab Visual & Pembenaman Reka Bentuk Canva</h2>
+                                <p class="text-xs text-slate-500">Pautkan dan paparkan slaid taklimat, pelan kecemasan grafik, buku program & poster rasmi dari Canva.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="https://www.canva.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka Canva Studio
+                            </a>
+                            <button onclick="openModal('modal-add-canva')" class="px-3.5 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-gold-400"></i> + Tambah Pautan Canva
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grid Kad Reka Bentuk Canva -->
+                    <div id="canva-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Dijana melalui JS -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 1: SUNTING PROFIL SEKOLAH                                           -->
+    <!-- ========================================================================= -->
+    <div id="modal-edit-school" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-maroon-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="school" class="w-5 h-5 text-gold-400"></i> Sunting Profil Rasmi Sekolah</h3>
+                <button onclick="closeModal('modal-edit-school')" class="text-maroon-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveSchoolProfile(event)" class="p-6 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah</label>
+                        <input type="text" id="input-school-name" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kod Sekolah</label>
+                        <input type="text" id="input-school-code" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">No. Telefon / Fax</label>
+                        <input type="text" id="input-school-phone" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Emel Rasmi</label>
+                        <input type="email" id="input-school-email" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
+                    <input type="text" id="input-school-address" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Slogan Sekolah</label>
+                    <input type="text" id="input-school-slogan" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Motto Sekolah</label>
+                    <input type="text" id="input-school-motto" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-edit-school')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white font-semibold">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 2: TAMBAH PERISTIWA SEJARAH                                         -->
+    <!-- ========================================================================= -->
+    <div id="modal-add-timeline" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-maroon-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">Tambah Rekod Sejarah SK Bahang</h3>
+                <button onclick="closeModal('modal-add-timeline')" class="text-maroon-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="addTimelineItem(event)" class="p-6 space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tahun / Tarikh Peristiwa</label>
+                    <input type="text" id="tl-year" placeholder="Contoh: Mac 2026" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tajuk Peristiwa</label>
+                    <input type="text" id="tl-title" placeholder="Contoh: Pelancaran Sistem Pusat Sehenti Digital" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Huraian Ringkas</label>
+                    <textarea id="tl-desc" rows="3" placeholder="Nyatakan butiran pencapaian atau sejarah..." required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none"></textarea>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-add-timeline')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-maroon-800 text-white font-semibold">Tambah Rekod</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 3: TAMBAH REKOD GURU / AKP                                          -->
+    <!-- ========================================================================= -->
+    <div id="modal-add-staff" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-maroon-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="user-plus" class="w-5 h-5 text-gold-400"></i> Tambah Rekod Guru / AKP</h3>
+                <button onclick="closeModal('modal-add-staff')" class="text-maroon-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="addStaffRecord(event)" class="p-6 space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Perkhidmatan</label>
+                        <select id="st-year" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027 (Unjuran)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Unit / Sesi</label>
+                        <select id="st-unit" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                            <option value="Pentadbir">Pentadbir</option>
+                            <option value="Sesi Pagi Perdana" selected>Sesi Pagi Perdana</option>
+                            <option value="Sesi Pagi Pra">Sesi Pagi Pra</option>
+                            <option value="Sesi Petang Perdana">Sesi Petang Perdana</option>
+                            <option value="2 Alam">2 Alam</option>
+                            <option value="Guru Prasekolah Petang">Guru Prasekolah Petang</option>
+                            <option value="Guru PPKI Sesi Pagi">Guru PPKI Sesi Pagi</option>
+                            <option value="AKP Pejabat Am">AKP Pejabat Am</option>
+                            <option value="PPM Prasekolah">PPM Prasekolah</option>
+                            <option value="PPM PPKI">PPM PPKI</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh</label>
+                    <input type="text" id="st-name" placeholder="Contoh: Cikgu Ahmad bin Salleh" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jawatan & Gred</label>
+                        <input type="text" id="st-role" placeholder="Contoh: Guru Akademik (DG10)" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jantina</label>
+                        <select id="st-gender" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                            <option value="Perempuan">Perempuan</option>
+                            <option value="Lelaki">Lelaki</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-add-staff')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white font-semibold">Simpan Rekod</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 4: KEMAS KINI DATA ENROLMEN MURID                                   -->
+    <!-- ========================================================================= -->
+    <div id="modal-edit-enrolment" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-maroon-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-5 h-5 text-gold-400"></i> Kemas Kini Statistik Bilangan Murid</h3>
+                <button onclick="closeModal('modal-edit-enrolment')" class="text-maroon-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-sm max-h-[80vh] overflow-y-auto">
+                <div class="flex items-center justify-between bg-slate-100 p-3 rounded-xl">
+                    <span class="text-xs font-bold text-maroon-900">Pilih Tahun Untuk Disunting:</span>
+                    <select id="edit-enrol-year-select" onchange="populateEnrolmentForm()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-maroon-900 bg-white">
+                        <option value="2025">Tahun 2025</option>
+                        <option value="2026" selected>Tahun 2026 (Semasa)</option>
+                        <option value="2027">Unjuran 2027</option>
+                    </select>
+                </div>
+
+                <form id="form-enrolment-edit" onsubmit="saveEnrolmentChanges(event)" class="space-y-3">
+                    <div id="enrolment-form-rows" class="space-y-2.5">
+                        <!-- Dijana melalui JS -->
+                    </div>
+                    <div class="pt-4 flex justify-end gap-2 border-t border-slate-100">
+                        <button type="button" onclick="closeModal('modal-edit-enrolment')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white font-semibold">Kemas Kini Carta & Jadual</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- MODAL 5: TAMBAH PAUTAN / EMBED CANVA                                      -->
+    <!-- ========================================================================= -->
+    <div id="modal-add-canva" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-maroon-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="palette" class="w-5 h-5 text-cyan-300"></i> Pautkan Reka Bentuk Canva</h3>
+                <button onclick="closeModal('modal-add-canva')" class="text-maroon-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="addCanvaDesign(event)" class="p-6 space-y-4 text-sm">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tajuk Bahan / Poster / Slaid</label>
+                    <input type="text" id="cv-title" placeholder="Contoh: Pelan Laluan Kecemasan SK Bahang 2026" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                    <select id="cv-category" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                        <option value="Slaid Taklimat">Slaid Taklimat Sekolah</option>
+                        <option value="Pelan & Infografik">Pelan Bangunan & Keselamatan</option>
+                        <option value="Buku Program">Buku Program & Majlis</option>
+                        <option value="Carta Organisasi">Carta Organisasi Guru & AKP</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pautan Kongsi Canva (Share / Embed URL)</label>
+                    <input type="url" id="cv-url" placeholder="https://www.canva.com/design/DAG.../view" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-maroon-700 focus:outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1">Di Canva, klik <strong>Share &rarr; Public view link</strong> atau <strong>Embed</strong> dan tampal pautan di sini.</p>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-add-canva')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-900 text-white font-semibold">Simpan ke Galeri</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- SKRIP LOGIK & DATA RASMI SK BAHANG, PENAMPANG (XBA4128)                   -->
+    <!-- ========================================================================= -->
+    <script>
+// ... existing code ... -->
+                "2027": [
+                    { level: "Perdana Sesi Pagi", classes: 17, boys: 266, girls: 258 },
+                    { level: "Perdana Sesi Petang", classes: 10, boys: 138, girls: 130 },
+                    { level: "Prasekolah (Pagi & Petang)", classes: 4, boys: 46, girls: 44 },
+                    { level: "PPKI (Pendidikan Khas)", classes: 7, boys: 49, girls: 29 }
+                ]
+            },
+            canvaDesigns: [
+                {
+                    id: 1,
+                    title: "Profil Korporat & Taklimat SK Bahang 2026",
+                    category: "Slaid Taklimat",
+                    url: "https://www.canva.com/education/",
+                    embedUrl: "",
+                    desc: "Templat slaid rasmi profil sekolah, visi/misi, piagam pelanggan dan pencapaian SK Bahang."
+                },
+                {
+                    id: 2,
+                    title: "Infografik Pelan Laluan Kecemasan & Keselamatan",
+                    category: "Pelan & Infografik",
+                    url: "https://www.canva.com/posters/templates/school/",
+                    embedUrl: "",
+                    desc: "Poster panduan pengungsian kebakaran menuju ke Padang Gana Bontugan (Assembly Point 1)."
+                },
+                {
+                    id: 3,
+                    title: "Carta Organisasi Pentadbir, Guru & AKP 2026",
+                    category: "Carta Organisasi",
+                    url: "https://www.canva.com/graphs/org-charts/",
+                    embedUrl: "",
+                    desc: "Reka bentuk carta organisasi visual 74 warga kerja SK Bahang untuk paparan pejabat & bilik gerakan."
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 2. DATA PELAN LANTAI 3 ARAS (ARAS BAWAH, ARAS 1, ARAS 2)
+// ... existing code ... -->
+            if (isEmergencyMode) {
+                if (overlay) overlay.classList.remove('hidden');
+                banner.classList.remove('hidden');
+                legend.classList.remove('hidden');
+                btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                btn.classList.add('bg-maroon-950', 'hover:bg-maroon-900', 'ring-2', 'ring-gold-400');
+                label.textContent = 'Sembunyikan Laluan Kecemasan';
+                showToast("Mod laluan pengungsian & Assembly Point diaktifkan.", "warn");
+            } else {
+                if (overlay) overlay.classList.add('hidden');
+                banner.classList.add('hidden');
+                legend.classList.add('hidden');
+                btn.classList.add('bg-red-600', 'hover:bg-red-700');
+                btn.classList.remove('bg-maroon-950', 'hover:bg-maroon-900', 'ring-2', 'ring-gold-400');
+                label.textContent = 'Papar Laluan Kecemasan & Assembly Point';
+            }
+        }
+
+        // =========================================================================
+        // 10. MODUL INTEGRASI SUPABASE, CANVA & GITHUB
+        // =========================================================================
+        let supabaseClient = null;
+        let supabaseConfig = { url: '', key: '' };
+
+        function initSupabaseFromMemory() {
+            const urlInput = document.getElementById('sb-url');
+            const keyInput = document.getElementById('sb-key');
+            if (urlInput && urlInput.value && keyInput && keyInput.value) {
+                connectSupabaseClient(urlInput.value.trim(), keyInput.value.trim(), false);
+            }
+        }
+
+        function saveSupabaseConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('sb-url').value.trim();
+            const key = document.getElementById('sb-key').value.trim();
+            connectSupabaseClient(url, key, true);
+        }
+
+        async function connectSupabaseClient(url, key, notify = true) {
+            try {
+                if (!window.supabase || !window.supabase.createClient) {
+                    showToast("Pustaka Supabase sedang dimuatkan. Sila cuba sebentar lagi.", "warn");
+                    return;
+                }
+                supabaseConfig = { url, key };
+                supabaseClient = window.supabase.createClient(url, key);
+
+                // Uji sambungan dengan membaca jadual spsms_state
+                const { error } = await supabaseClient
+                    .from('spsms_state')
+                    .select('school_code')
+                    .eq('school_code', appState.school.code)
+                    .maybeSingle();
+
+                updateCloudStatusUI(true);
+                if (notify) {
+                    if (error) {
+                        showToast(`Sambungan aktif, tetapi pastikan jadual SQL 'spsms_state' telah dicipta (${error.message}).`, "warn");
+                    } else {
+                        showToast("Berjaya disambungkan ke pangkalan data awan Supabase!");
+                    }
+                }
+            } catch (err) {
+                updateCloudStatusUI(false);
+                showToast("Ralat menyambung ke Supabase. Semak URL dan Anon Key anda.", "warn");
+            }
+        }
+
+        function disconnectSupabase() {
+            supabaseClient = null;
+            supabaseConfig = { url: '', key: '' };
+            document.getElementById('sb-url').value = '';
+            document.getElementById('sb-key').value = '';
+            updateCloudStatusUI(false);
+            showToast("Sambungan Supabase telah diputuskan (Mod Tempatan).", "warn");
+        }
+
+        function updateCloudStatusUI(connected) {
+            const badge = document.getElementById('supabase-badge');
+            const dot = document.getElementById('sidebar-cloud-dot');
+            const statusText = document.getElementById('sidebar-cloud-status');
+
+            if (connected) {
+                if (badge) {
+                    badge.className = "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0";
+                    badge.textContent = "Disambung (Awan Aktif)";
+                }
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                if (statusText) statusText.textContent = "Supabase Awan";
+            } else {
+                if (badge) {
+                    badge.className = "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold shrink-0";
+                    badge.textContent = "Belum Disambung";
+                }
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                if (statusText) statusText.textContent = "Mod Tempatan";
+            }
+        }
+
+        async function syncToSupabase() {
+            if (!supabaseClient) {
+                switchModule('integrasi');
+                showToast("Sila masukkan Project URL dan Anon Key Supabase terlebih dahulu.", "warn");
+                return;
+            }
+            try {
+                const { error } = await supabaseClient
+                    .from('spsms_state')
+                    .upsert({
+                        school_code: appState.school.code,
+                        payload: appState,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'school_code' });
+
+                if (error) throw error;
+                showToast("Semua data SPSMS berjaya disimpan ke awan Supabase!");
+            } catch (err) {
+                showToast(`Gagal menyimpan ke Supabase: ${err.message}`, "warn");
+            }
+        }
+
+        async function loadFromSupabase() {
+            if (!supabaseClient) {
+                showToast("Sila sambungkan akaun Supabase anda terlebih dahulu.", "warn");
+                return;
+            }
+            try {
+                const { data, error } = await supabaseClient
+                    .from('spsms_state')
+                    .select('payload')
+                    .eq('school_code', appState.school.code)
+                    .maybeSingle();
+
+                if (error) throw error;
+                if (!data || !data.payload) {
+                    showToast("Tiada rekod awan ditemui lagi. Klik 'Simpan ke Supabase' untuk muat naik pertama.", "warn");
+                    return;
+                }
+
+                Object.assign(appState, data.payload);
+                refreshAllModulesUI();
+                showToast("Data terkini berjaya dimuat turun dari awan Supabase!");
+            } catch (err) {
+                showToast(`Gagal memuat turun data: ${err.message}`, "warn");
+            }
+        }
+
+        function copySupabaseSql() {
+            const sqlText = document.getElementById('supabase-sql-snippet').textContent;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = sqlText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast("Skrip SQL Supabase berjaya disalin ke papan keratan.");
+        }
+
+        // --- Fungsi Eksport GitHub index.html & Sandaran JSON ---
+        function downloadStandaloneHtml() {
+            try {
+                // Serialize keadaan semasa ke dalam dokumen HTML yang sedia dihoskan di GitHub Pages
+                const docClone = document.documentElement.cloneNode(true);
+                const fullHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+                const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("Fail 'index.html' siap dimuat turun untuk dimuat naik ke GitHub Pages!");
+            } catch (err) {
+                showToast("Ralat menjana fail index.html.", "warn");
+            }
+        }
+
+        function exportJsonBackup() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `spsms-${appState.school.code.toLowerCase()}-backup.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Fail sandaran JSON berjaya dieksport.");
+        }
+
+        function importJsonBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.school && parsed.staffList) {
+                        Object.assign(appState, parsed);
+                        refreshAllModulesUI();
+                        showToast("Data sandaran JSON berjaya dipulihkan ke dalam sistem!");
+                    } else {
+                        showToast("Format fail JSON tidak sah.", "warn");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca fail JSON.", "warn");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- Fungsi Galeri & Pembenaman (Embed) Canva ---
+        function normalizeCanvaEmbedUrl(rawUrl) {
+            try {
+                const u = new URL(rawUrl);
+                if (u.hostname.includes('canva.com') && u.pathname.includes('/design/')) {
+                    const parts = u.pathname.split('/');
+                    const designIdx = parts.indexOf('design');
+                    if (designIdx !== -1 && parts[designIdx + 1]) {
+                        const designId = parts[designIdx + 1];
+                        return `https://www.canva.com/design/${designId}/view?embed`;
+                    }
+                }
+            } catch (e) {}
+            return '';
+        }
+
+        function renderCanvaGallery() {
+            const grid = document.getElementById('canva-gallery-grid');
+            if (!grid) return;
+
+            grid.innerHTML = appState.canvaDesigns.map(item => {
+                const hasEmbed = Boolean(item.embedUrl);
+                return `
+                    <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col justify-between shadow-2xs">
+                        <div>
+                            <div class="aspect-video bg-gradient-to-br from-cyan-600 via-blue-700 to-purple-800 relative overflow-hidden flex items-center justify-center">
+                                ${hasEmbed
+                                    ? `<iframe src="${item.embedUrl}" class="w-full h-full border-0" allowfullscreen loading="lazy"></iframe>`
+                                    : `<div class="text-center text-white p-4">
+                                         <i data-lucide="layout-template" class="w-9 h-9 mx-auto mb-2 text-cyan-200"></i>
+                                         <span class="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">${item.category}</span>
+                                       </div>`
+                                }
+                            </div>
+                            <div class="p-4">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-700">${item.category}</span>
+                                <h3 class="font-bold text-sm text-maroon-950 mt-0.5">${item.title}</h3>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.desc || 'Bahan visual rasmi SK Bahang yang dipautkan daripada Canva.'}</p>
+                            </div>
+                        </div>
+                        <div class="px-4 py-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-cyan-700 hover:text-cyan-900 flex items-center gap-1">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka di Canva
+                            </a>
+                            <button onclick="deleteCanvaDesign(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="Padam Pautan">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function addCanvaDesign(e) {
+            e.preventDefault();
+            const title = document.getElementById('cv-title').value.trim();
+            const category = document.getElementById('cv-category').value;
+            const url = document.getElementById('cv-url').value.trim();
+            const embedUrl = normalizeCanvaEmbedUrl(url);
+
+            appState.canvaDesigns.unshift({
+                id: Date.now(),
+                title,
+                category,
+                url,
+                embedUrl,
+                desc: embedUrl
+                    ? "Paparan langsung (Embed) daripada Canva Education."
+                    : "Pautan rujukan visual daripada Canva."
+            });
+
+            renderCanvaGallery();
+            e.target.reset();
+            closeModal('modal-add-canva');
+            showToast("Reka bentuk Canva berjaya dipautkan ke galeri sekolah.");
+        }
+
+        function deleteCanvaDesign(id) {
+            appState.canvaDesigns = appState.canvaDesigns.filter(d => d.id !== id);
+            renderCanvaGallery();
+            showToast("Pautan Canva dipadam daripada galeri.", "warn");
+        }
+
+        function refreshAllModulesUI() {
+            syncSchoolUI();
+            renderHistory();
+            renderHistoricalLeaders();
+            renderStaffDirectory();
+            renderEnrolmentSection();
+            renderCanvaGallery();
+            switchFloor(currentFloor);
+        }
+
+        // =========================================================================
+        // 11. INISIALISASI APLIKASI
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            syncSchoolUI();
+            renderHistory();
+            renderHistoricalLeaders();
+            renderStaffDirectory();
+            setupHtml5AnthemPlayer();
+            renderEnrolmentSection();
+            renderCanvaGallery();
+            initSupabaseFromMemory();
+            switchFloor('bawah');
+            selectRoom('bawah', 'pentadbiran');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
