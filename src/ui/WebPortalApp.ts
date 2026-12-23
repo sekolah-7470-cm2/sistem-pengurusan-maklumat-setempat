@@ -29,7 +29,11 @@ import {
   testSupabaseConnection,
 } from '../data/supabaseClient.ts';
 import {AnthemPlayer} from '../scene/AnthemPlayer.ts';
-import {CampusModel3D} from '../scene/CampusModel3D.ts';
+import {
+  CameraPreset,
+  CampusModel3D,
+  FloorViewMode,
+} from '../scene/CampusModel3D.ts';
 import {EnrolmentChart3D} from '../scene/EnrolmentChart3D.ts';
 
 export type ModuleKey =
@@ -111,9 +115,11 @@ export class WebPortalApp {
   private staffUnitFilter: 'Semua' | 'Pentadbir' | 'Pagi' | 'Petang' | 'Pra & PPKI' | 'AKP & PPM' = 'Semua';
   private staffSearchQuery = '';
   private statsYear: '2025' | '2026' | '2027' = '2026';
-  private currentFloor: FloorKey = 'bawah';
+  private floorView: FloorViewMode = 'all';
   private selectedRoomId = 'pentadbiran';
   private emergencyMode = false;
+  private labelsVisible = true;
+  private activeCameraPreset: CameraPreset = 'iso';
   private roomSearchQuery = '';
 
   // Audio player
@@ -1120,59 +1126,128 @@ export class WebPortalApp {
       el(
         'p',
         'section-sub',
-        'Pilih aras bangunan, aktifkan laluan pengungsian kecemasan atau klik terus mana-mana blok bilik pada model 3D'
+        'Pilih pandangan semua 3 aras atau fokus satu aras, tukar sudut kamera, atau klik terus blok bilik pada model 3D'
       )
     );
 
+    // Row 1: Floor View Mode
+    const floorWrap = el('div', 'toolbar-section');
+    floorWrap.appendChild(el('div', 'toolbar-label', 'Pilih Paparan Aras'));
     const floorGroup = el('div', 'btn-group');
-    floorGroup.style.marginBottom = '12px';
+    const floorButtons = new Map<FloorViewMode, HTMLButtonElement>();
+    const modes: Array<{key: FloorViewMode; label: string}> = [
+      {key: 'all', label: 'Semua 3 Aras (Cerai 3D)'},
+      {key: 'bawah', label: 'Aras Bawah (G)'},
+      {key: 'aras1', label: 'Aras 1'},
+      {key: 'aras2', label: 'Aras 2'},
+    ];
 
-    const floors: FloorKey[] = ['bawah', 'aras1', 'aras2'];
-    for (const f of floors) {
-      const label = f === 'bawah' ? 'Aras Bawah' : f === 'aras1' ? 'Aras 1' : 'Aras 2';
+    const syncPelanHeading = () => {
+      const heading = document.getElementById('campus-model-heading');
+      if (heading) {
+        heading.textContent =
+          this.floorView === 'all'
+            ? 'Model Kampus 3D · Semua 3 Aras (Pandangan Cerai)'
+            : `Model Kampus 3D · ${FLOOR_LABELS[this.floorView]}`;
+      }
+      for (const [modeKey, btn] of floorButtons.entries()) {
+        btn.className = `btn ${this.floorView === modeKey ? 'btn-active' : ''}`;
+      }
+    };
+
+    for (const m of modes) {
       const btn = el(
         'button',
-        `btn ${this.currentFloor === f ? 'btn-active' : ''}`,
-        label
+        `btn ${this.floorView === m.key ? 'btn-active' : ''}`,
+        m.label
       ) as HTMLButtonElement;
       btn.type = 'button';
       btn.addEventListener('click', () => {
-        this.currentFloor = f;
-        this.switchModule('pelan');
+        this.floorView = m.key;
+        this.campusModel?.setFloorView(m.key);
+        syncPelanHeading();
       });
+      floorButtons.set(m.key, btn);
       floorGroup.appendChild(btn);
     }
+    floorWrap.appendChild(floorGroup);
+    topCard.appendChild(floorWrap);
+
+    // Row 2: Camera Presets, Labels & Emergency Route
+    const toolWrap = el('div', 'toolbar-section');
+    toolWrap.appendChild(el('div', 'toolbar-label', 'Sudut Kamera, Label & Keselamatan'));
+    const toolGroup = el('div', 'btn-group');
+
+    const camButtons = new Map<CameraPreset, HTMLButtonElement>();
+    const presets: Array<{key: CameraPreset; label: string}> = [
+      {key: 'iso', label: 'Isometrik'},
+      {key: 'top', label: 'Dari Atas (Pelan)'},
+      {key: 'front', label: 'Pandangan Hadapan'},
+    ];
+    for (const p of presets) {
+      const btn = el(
+        'button',
+        `btn ${this.activeCameraPreset === p.key ? 'btn-gold' : ''}`,
+        p.label
+      ) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        this.activeCameraPreset = p.key;
+        this.campusModel?.setCameraPreset(p.key);
+        for (const [k, b] of camButtons.entries()) {
+          b.className = `btn ${k === p.key ? 'btn-gold' : ''}`;
+        }
+      });
+      camButtons.set(p.key, btn);
+      toolGroup.appendChild(btn);
+    }
+
+    const labelBtn = el(
+      'button',
+      `btn ${this.labelsVisible ? 'btn-active' : ''}`,
+      this.labelsVisible ? 'Label Bilik: Hidup' : 'Label Bilik: Sembunyi'
+    ) as HTMLButtonElement;
+    labelBtn.type = 'button';
+    labelBtn.addEventListener('click', () => {
+      this.labelsVisible = !this.labelsVisible;
+      this.campusModel?.setLabelsVisible(this.labelsVisible);
+      labelBtn.className = `btn ${this.labelsVisible ? 'btn-active' : ''}`;
+      labelBtn.textContent = this.labelsVisible
+        ? 'Label Bilik: Hidup'
+        : 'Label Bilik: Sembunyi';
+    });
+
+    const alertBanner = el(
+      'div',
+      'emergency-banner',
+      'MOD KECEMASAN AKTIF (Talian 999): Ikuti anak panah laluan merah pada pelan 3D menuju ke AP 1 (Padang Gana Bontugan) atau AP 2 (Dataran Hadapan).'
+    );
+    alertBanner.style.marginBottom = '12px';
+    alertBanner.style.display = this.emergencyMode ? 'block' : 'none';
 
     const evacBtn = el(
       'button',
       `btn ${this.emergencyMode ? 'btn-active' : 'btn-danger'}`,
       this.emergencyMode
         ? 'Sembunyikan Laluan Kecemasan'
-        : 'Papar Laluan Kecemasan & Assembly Point'
+        : 'Papar Laluan Kecemasan'
     ) as HTMLButtonElement;
     evacBtn.type = 'button';
     evacBtn.addEventListener('click', () => {
       this.emergencyMode = !this.emergencyMode;
-      this.switchModule('pelan');
+      this.campusModel?.setEmergencyMode(this.emergencyMode);
+      evacBtn.className = `btn ${this.emergencyMode ? 'btn-active' : 'btn-danger'}`;
+      evacBtn.textContent = this.emergencyMode
+        ? 'Sembunyikan Laluan Kecemasan'
+        : 'Papar Laluan Kecemasan';
+      alertBanner.style.display = this.emergencyMode ? 'block' : 'none';
     });
 
-    const resetCamBtn = el('button', 'btn', 'Tetapkan Semula Kamera') as HTMLButtonElement;
-    resetCamBtn.type = 'button';
-    resetCamBtn.addEventListener('click', () => this.campusModel?.resetCamera());
+    toolGroup.append(labelBtn, evacBtn);
+    toolWrap.appendChild(toolGroup);
+    topCard.append(toolWrap, alertBanner);
 
-    floorGroup.append(evacBtn, resetCamBtn);
-    topCard.appendChild(floorGroup);
-
-    if (this.emergencyMode) {
-      const alertBanner = el(
-        'div',
-        'emergency-banner',
-        'MOD KECEMASAN AKTIF (Talian 999): Ikuti koridor laluan merah pada pelan 3D menuju ke Padang Gana Bontugan (AP 1) atau Dataran Hadapan (AP 2).'
-      );
-      alertBanner.style.marginBottom = '12px';
-      topCard.appendChild(alertBanner);
-    }
-
+    // Search + quick room chips
     const searchInput = el('input', 'text-input') as HTMLInputElement;
     searchInput.type = 'search';
     searchInput.value = this.roomSearchQuery;
@@ -1180,6 +1255,13 @@ export class WebPortalApp {
     searchInput.setAttribute('aria-label', 'Cari bilik sekolah');
     searchInput.style.width = '100%';
     searchInput.style.marginBottom = '12px';
+
+    const roomChipButtons = new Map<string, HTMLButtonElement>();
+    const syncRoomChips = () => {
+      for (const [rid, b] of roomChipButtons.entries()) {
+        b.className = `btn ${this.selectedRoomId === rid ? 'btn-gold' : ''}`;
+      }
+    };
 
     searchInput.addEventListener('input', () => {
       this.roomSearchQuery = searchInput.value;
@@ -1189,11 +1271,15 @@ export class WebPortalApp {
         `${r.name} ${r.shortName} ${r.zone}`.toLowerCase().includes(q)
       );
       if (match) {
-        this.currentFloor = match.floor;
+        if (this.floorView !== 'all') {
+          this.floorView = match.floor;
+          this.campusModel?.setFloorView(match.floor);
+          syncPelanHeading();
+        }
         this.selectedRoomId = match.id;
-        this.campusModel?.setFloor(match.floor);
         this.campusModel?.selectRoom(match.id);
         this.updateRoomInspector(match);
+        syncRoomChips();
       }
     });
     topCard.appendChild(searchInput);
@@ -1209,10 +1295,17 @@ export class WebPortalApp {
       ) as HTMLButtonElement;
       btn.type = 'button';
       btn.addEventListener('click', () => {
-        this.currentFloor = room.floor;
+        if (this.floorView !== 'all') {
+          this.floorView = room.floor;
+          this.campusModel?.setFloorView(room.floor);
+          syncPelanHeading();
+        }
         this.selectedRoomId = room.id;
-        this.switchModule('pelan');
+        this.campusModel?.selectRoom(room.id);
+        this.updateRoomInspector(room);
+        syncRoomChips();
       });
+      roomChipButtons.set(room.id, btn);
       quickGroup.appendChild(btn);
     }
     topCard.appendChild(quickGroup);
@@ -1222,14 +1315,50 @@ export class WebPortalApp {
     const split = el('section', 'split-3d');
 
     const modelCard = el('div', 'card');
+    const modelHeading = el(
+      'h3',
+      'section-heading',
+      this.floorView === 'all'
+        ? 'Model Kampus 3D · Semua 3 Aras (Pandangan Cerai)'
+        : `Model Kampus 3D · ${FLOOR_LABELS[this.floorView]}`
+    );
+    modelHeading.id = 'campus-model-heading';
     modelCard.append(
-      el('h3', 'section-heading', `Model Kampus 3D · ${FLOOR_LABELS[this.currentFloor]}`),
-      el('p', 'section-sub', 'Maroon: Pentadbiran · Biru: Kelas · Emas: Kemudahan · Hijau: Padang & Dataran')
+      modelHeading,
+      el(
+        'p',
+        'section-sub',
+        'Peta interaktif waktu siang dengan label bilik, tangga penghubung, padang dan jalan utama'
+      )
     );
     const viewport = el('div', 'viewport-3d');
+
+    // Clean static Legend below the canvas (no viewport obstruction)
+    const legend = el('div', 'campus-legend');
+    const legendItems: Array<{label: string; color: string}> = [
+      {label: 'Pentadbiran', color: '#9f2329'},
+      {label: 'Bilik Darjah', color: '#2563eb'},
+      {label: 'Kemudahan / Dewan', color: '#d97706'},
+      {label: 'Padang & Dataran', color: '#059669'},
+      {label: 'Bilik Dipilih', color: '#eab308'},
+      {label: 'Laluan Kecemasan', color: '#dc2626'},
+    ];
+    for (const item of legendItems) {
+      const li = el('div', 'legend-item');
+      const sw = el('span', 'legend-swatch');
+      sw.style.backgroundColor = item.color;
+      li.append(sw, el('span', undefined, item.label));
+      legend.appendChild(li);
+    }
+
     modelCard.append(
       viewport,
-      el('div', 'viewport-hint', 'Klik mana-mana blok bilik untuk butiran, seret untuk putar, tatal untuk zum.')
+      legend,
+      el(
+        'div',
+        'viewport-hint',
+        'Klik mana-mana blok bilik untuk butiran penuh · Seret untuk putar · Tatal tetikus untuk zum.'
+      )
     );
 
     const inspectorCard = el('div', 'card');
@@ -1244,9 +1373,11 @@ export class WebPortalApp {
     this.campusModel = new CampusModel3D(viewport, (picked) => {
       this.selectedRoomId = picked.id;
       this.updateRoomInspector(picked);
+      syncRoomChips();
     });
-    this.campusModel.setFloor(this.currentFloor);
+    this.campusModel.setFloorView(this.floorView, true);
     this.campusModel.selectRoom(this.selectedRoomId);
+    this.campusModel.setLabelsVisible(this.labelsVisible);
     this.campusModel.setEmergencyMode(this.emergencyMode);
   }
 
