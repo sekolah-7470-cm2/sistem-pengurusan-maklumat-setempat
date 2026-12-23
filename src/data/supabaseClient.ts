@@ -1,8 +1,10 @@
 import {createClient, type SupabaseClient} from '@supabase/supabase-js';
 import {
+  ADMINISTRATORS,
   INITIAL_ENROLMENT,
   INITIAL_STAFF_LIST,
   INITIAL_TIMELINE,
+  type Administrator,
   type EnrolmentRow,
   type PersistedSchoolState,
   type StaffMember,
@@ -20,18 +22,21 @@ export const SUPABASE_SETUP_SQL = `create table if not exists public.spsms_state
 
 alter table public.spsms_state enable row level security;
 
+drop policy if exists "Baca Data SK Bahang" on public.spsms_state;
 create policy "Baca Data SK Bahang"
   on public.spsms_state for select
   using (school_code = 'XBA4128');
 
+drop policy if exists "Simpan Data SK Bahang" on public.spsms_state;
 create policy "Simpan Data SK Bahang"
   on public.spsms_state for insert
-  with check (school_code = 'XBA4128');
+  with check (school_code = 'XBA4128' and auth.role() = 'authenticated');
 
+drop policy if exists "Kemaskini Data SK Bahang" on public.spsms_state;
 create policy "Kemaskini Data SK Bahang"
   on public.spsms_state for update
-  using (school_code = 'XBA4128')
-  with check (school_code = 'XBA4128');`;
+  using (school_code = 'XBA4128' and auth.role() = 'authenticated')
+  with check (school_code = 'XBA4128' and auth.role() = 'authenticated');`;
 
 const VALID_YEARS = new Set(['2025', '2026', '2027']);
 const VALID_UNITS = new Set<StaffUnit>([
@@ -145,19 +150,40 @@ function sanitizeStaffList(raw: unknown): StaffMember[] {
         ? (rec.unit as StaffUnit)
         : 'Sesi Pagi Perdana';
     const genderRaw = rec.gender === 'Lelaki' ? 'Lelaki' : 'Perempuan';
-    const categoryRaw = rec.categoryType === 'AKP & PPM' ? 'AKP & PPM' : 'Guru';
+    const categoryTypeRaw = rec.categoryType === 'AKP & PPM' ? 'AKP & PPM' : 'Guru';
     valid.push({
       id: typeof rec.id === 'number' && Number.isFinite(rec.id) ? rec.id : valid.length + 1,
       year: yearRaw as '2025' | '2026' | '2027',
       name,
       unit: unitRaw,
       role: sanitizeText(rec.role, 'Guru Akademik', 140),
-      grade: sanitizeText(rec.grade, 'DG10', 30),
+      grade: typeof rec.grade === 'string' ? rec.grade.trim().slice(0, 30) : 'DG10',
+      category: typeof rec.category === 'string' ? rec.category.trim().slice(0, 40) : '',
       gender: genderRaw,
-      categoryType: categoryRaw,
+      categoryType: categoryTypeRaw,
     });
   }
   return valid.length > 0 ? valid : [...INITIAL_STAFF_LIST];
+}
+
+function sanitizeAdministrators(raw: unknown): Administrator[] {
+  if (!Array.isArray(raw) || raw.length === 0) return structuredClone(ADMINISTRATORS);
+  const valid: Administrator[] = [];
+  for (const item of raw.slice(0, 30)) {
+    if (!item || typeof item !== 'object') continue;
+    const rec = item as Record<string, unknown>;
+    const role = sanitizeText(rec.role, '', 100);
+    const name = sanitizeText(rec.name, '', 140);
+    if (!role || !name) continue;
+    valid.push({
+      role,
+      name,
+      phone: sanitizeText(rec.phone, '-', 40),
+      note: sanitizeText(rec.note, '', 200),
+      isPrincipal: Boolean(rec.isPrincipal),
+    });
+  }
+  return valid.length > 0 ? valid : structuredClone(ADMINISTRATORS);
 }
 
 function sanitizeEnrolmentRows(raw: unknown, fallback: EnrolmentRow[]): EnrolmentRow[] {
@@ -187,6 +213,7 @@ function sanitizePayload(raw: unknown): PersistedSchoolState | null {
       ? (obj.enrolment as Record<string, unknown>)
       : {};
   return {
+    administrators: sanitizeAdministrators(obj.administrators),
     timeline: sanitizeTimeline(obj.timeline),
     staffList: sanitizeStaffList(obj.staffList),
     enrolment: {
@@ -195,6 +222,97 @@ function sanitizePayload(raw: unknown): PersistedSchoolState | null {
       '2027': sanitizeEnrolmentRows(enrolObj['2027'], INITIAL_ENROLMENT['2027']),
     },
   };
+}
+
+export interface SupabaseAuthResult {
+  ok: boolean;
+  email?: string;
+  needsConfirmation?: boolean;
+  error?: string;
+}
+
+export async function getCurrentAdminEmail(): Promise<string | null> {
+  const client = getClient();
+  if (!client) return null;
+  try {
+    const {data} = await client.auth.getUser();
+    return data.user?.email ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function signInAdmin(
+  email: string,
+  password: string
+): Promise<SupabaseAuthResult> {
+  const client = getClient();
+  if (!client) {
+    return {ok: false, error: 'Konfigurasi Supabase belum ditetapkan.'};
+  }
+  const cleanEmail = email.trim();
+  if (!cleanEmail || !password) {
+    return {ok: false, error: 'Sila masukkan emel dan kata laluan pentadbir.'};
+  }
+  try {
+    const {data, error} = await client.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+    if (error) {
+      return {ok: false, error: error.message};
+    }
+    return {ok: true, email: data.user?.email ?? cleanEmail};
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Gagal log masuk pentadbir.',
+    };
+  }
+}
+
+export async function signUpAdmin(
+  email: string,
+  password: string
+): Promise<SupabaseAuthResult> {
+  const client = getClient();
+  if (!client) {
+    return {ok: false, error: 'Konfigurasi Supabase belum ditetapkan.'};
+  }
+  const cleanEmail = email.trim();
+  if (!cleanEmail || password.length < 6) {
+    return {ok: false, error: 'Kata laluan mesti sekurang-kurangnya 6 aksara.'};
+  }
+  try {
+    const {data, error} = await client.auth.signUp({
+      email: cleanEmail,
+      password,
+    });
+    if (error) {
+      return {ok: false, error: error.message};
+    }
+    const signedIn = Boolean(data.session?.user);
+    return {
+      ok: true,
+      email: data.user?.email ?? cleanEmail,
+      needsConfirmation: !signedIn,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Gagal mendaftar akaun pentadbir.',
+    };
+  }
+}
+
+export async function signOutAdmin(): Promise<void> {
+  const client = getClient();
+  if (!client) return;
+  try {
+    await client.auth.signOut();
+  } catch {
+    // Ignore sign-out errors.
+  }
 }
 
 export interface SupabaseFetchResult {

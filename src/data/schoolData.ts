@@ -1,3 +1,5 @@
+import {buildOfficial2026StaffList} from './staffBulkUtils.ts';
+
 export interface Administrator {
   role: string;
   name: string;
@@ -40,6 +42,7 @@ export interface StaffMember {
   unit: StaffUnit;
   role: string;
   grade: string;
+  category?: string;
   gender: 'Lelaki' | 'Perempuan';
   categoryType: 'Guru' | 'AKP & PPM';
 }
@@ -277,32 +280,13 @@ export const STAFF_SUMMARY_2026 = {
 };
 
 export const INITIAL_STAFF_LIST: StaffMember[] = [
-  // Pentadbir (6)
-  { id: 1, year: '2026', name: 'Tn. Lawrence Bin George', unit: 'Pentadbir', role: 'Guru Besar', grade: 'DG6', gender: 'Lelaki', categoryType: 'Guru' },
-  { id: 2, year: '2026', name: 'Pn. Emilia Soh @ Emilia Mad Ariffin', unit: 'Pentadbir', role: 'PK Pentadbiran', grade: 'DG7', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 3, year: '2026', name: 'Pn. Odette Oh Dee Leng', unit: 'Pentadbir', role: 'PK Hal Ehwal Murid', grade: 'DG8', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 4, year: '2026', name: 'Pn. Laini Karihi', unit: 'Pentadbir', role: 'PK Kokurikulum', grade: 'DG8', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 5, year: '2026', name: 'En. Sopian bin Mohamad', unit: 'Pentadbir', role: 'PK Petang', grade: 'DG9', gender: 'Lelaki', categoryType: 'Guru' },
-  { id: 6, year: '2026', name: 'Pn. Rohani Abdul Karim', unit: 'Pentadbir', role: 'PK Pendidikan Khas (PPKI)', grade: 'DG9', gender: 'Perempuan', categoryType: 'Guru' },
-  // Sesi Pagi Perdana (representative roster + unit slots)
-  { id: 7, year: '2026', name: 'Pn. Muliyati Timbang', unit: 'Sesi Pagi Perdana', role: 'Guru Muzik & Pencipta Lagu Sekolah', grade: 'DG10', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 8, year: '2026', name: 'Ketua Panitia Bahasa Melayu (Tahap 2)', unit: 'Sesi Pagi Perdana', role: 'Guru Akademik Biasa', grade: 'DG9', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 9, year: '2026', name: 'Ketua Panitia Bahasa Inggeris (Tahap 2)', unit: 'Sesi Pagi Perdana', role: 'Guru Akademik Biasa', grade: 'DG10', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 10, year: '2026', name: 'Penyelaras Makmal ICT & Digital', unit: 'Sesi Pagi Perdana', role: 'Guru Penyelaras Bestari / ICT', grade: 'DG10', gender: 'Lelaki', categoryType: 'Guru' },
-  { id: 11, year: '2026', name: 'Guru Bimbingan & Kaunseling', unit: '2 Alam', role: 'Guru Bimbingan & Kaunseling (2 Alam)', grade: 'DG9', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 12, year: '2026', name: 'Guru Prasekolah Sesi Pagi (3 Orang)', unit: 'Sesi Pagi Pra', role: 'Guru Prasekolah Pagi', grade: 'DG10', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 13, year: '2026', name: 'Barisan Guru Sesi Petang Perdana (22 Orang)', unit: 'Sesi Petang Perdana', role: 'Guru Akademik Tahap 1', grade: 'DG10', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 14, year: '2026', name: 'Guru Prasekolah Sesi Petang', unit: 'Guru Prasekolah Petang', role: 'Guru Prasekolah Petang', grade: 'DG10', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 15, year: '2026', name: 'Barisan Guru PPKI Sesi Pagi (10 Orang)', unit: 'Guru PPKI Sesi Pagi', role: 'Guru Pendidikan Khas', grade: 'DG10', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 16, year: '2026', name: 'Anggota Kumpulan Pelaksana Pejabat Am (3 Orang)', unit: 'AKP Pejabat Am', role: 'Pembantu Tadbir / Operasi', grade: 'N1 / H1', gender: 'Perempuan', categoryType: 'AKP & PPM' },
-  { id: 17, year: '2026', name: 'Pembantu Pengurusan Murid Prasekolah (4 Orang)', unit: 'PPM Prasekolah', role: 'PPM Prasekolah', grade: 'N2', gender: 'Perempuan', categoryType: 'AKP & PPM' },
-  { id: 18, year: '2026', name: 'Pembantu Pengurusan Murid PPKI (5 Orang)', unit: 'PPM PPKI', role: 'PPM Pendidikan Khas', grade: 'N2', gender: 'Perempuan', categoryType: 'AKP & PPM' },
+  ...buildOfficial2026StaffList(1),
   // 2025 & 2027 entries
-  { id: 19, year: '2025', name: "Pn. Hajah Sa'adiah binti Zakaria", unit: 'Pentadbir', role: 'Guru Besar (2025)', grade: 'DG6', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 20, year: '2025', name: 'Pn. Emilia Soh @ Emilia Mad Ariffin', unit: 'Pentadbir', role: 'PK Pentadbiran', grade: 'DG7', gender: 'Perempuan', categoryType: 'Guru' },
-  { id: 21, year: '2025', name: 'En. Sopian bin Mohamad', unit: 'Pentadbir', role: 'PK Petang', grade: 'DG9', gender: 'Lelaki', categoryType: 'Guru' },
-  { id: 22, year: '2027', name: 'Tn. Lawrence Bin George', unit: 'Pentadbir', role: 'Guru Besar (Unjuran 2027)', grade: 'DG6', gender: 'Lelaki', categoryType: 'Guru' },
-  { id: 23, year: '2027', name: 'Unjuran Pengisian Guru Baharu Tahap 1 & 2', unit: 'Sesi Pagi Perdana', role: 'Guru Akademik & ICT', grade: 'DG9 / DG10', gender: 'Perempuan', categoryType: 'Guru' },
+  { id: 1001, year: '2025', name: "Pn. Hajah Sa'adiah binti Zakaria", unit: 'Pentadbir', role: 'Guru Besar (2025)', grade: 'DG6', category: 'P&P', gender: 'Perempuan', categoryType: 'Guru' },
+  { id: 1002, year: '2025', name: 'Pn. Emilia Soh @ Emilia Mad Ariffin', unit: 'Pentadbir', role: 'PK Pentadbiran', grade: 'DG7', category: 'P&P', gender: 'Perempuan', categoryType: 'Guru' },
+  { id: 1003, year: '2025', name: 'En. Sopian bin Mohamad', unit: 'Pentadbir', role: 'PK Petang', grade: 'DG9', category: 'SOKONGAN 1', gender: 'Lelaki', categoryType: 'Guru' },
+  { id: 2001, year: '2027', name: 'TN LAWRENCE BIN GEORGE', unit: 'Pentadbir', role: 'Guru Besar (Unjuran 2027)', grade: 'DG10', category: 'P&P', gender: 'Lelaki', categoryType: 'Guru' },
+  { id: 2002, year: '2027', name: 'Unjuran Pengisian Guru Baharu Tahap 1 & 2', unit: 'Sesi Pagi Perdana', role: 'Guru Akademik & ICT', grade: 'DG9 / DG10', category: 'P&P', gender: 'Perempuan', categoryType: 'Guru' },
 ];
 
 export const ANTHEM_DATA = {
@@ -537,6 +521,7 @@ export const ECOSYSTEM_INTEGRATIONS = [
 ];
 
 export interface PersistedSchoolState {
+  administrators?: Administrator[];
   timeline: TimelineEvent[];
   staffList: StaffMember[];
   enrolment: Record<'2025' | '2026' | '2027', EnrolmentRow[]>;
@@ -550,6 +535,10 @@ export function loadPersistedState(): PersistedSchoolState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedSchoolState>;
       return {
+        administrators:
+          Array.isArray(parsed.administrators) && parsed.administrators.length > 0
+            ? parsed.administrators
+            : structuredClone(ADMINISTRATORS),
         timeline: Array.isArray(parsed.timeline) && parsed.timeline.length > 0 ? parsed.timeline : [...INITIAL_TIMELINE],
         staffList: Array.isArray(parsed.staffList) && parsed.staffList.length > 0 ? parsed.staffList : [...INITIAL_STAFF_LIST],
         enrolment: parsed.enrolment ?? structuredClone(INITIAL_ENROLMENT),
@@ -559,6 +548,7 @@ export function loadPersistedState(): PersistedSchoolState {
     // Ignore storage read errors and fall back to defaults.
   }
   return {
+    administrators: structuredClone(ADMINISTRATORS),
     timeline: [...INITIAL_TIMELINE],
     staffList: [...INITIAL_STAFF_LIST],
     enrolment: structuredClone(INITIAL_ENROLMENT),
